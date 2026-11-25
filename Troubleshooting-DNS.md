@@ -1,11 +1,9 @@
 # Troubleshooting DNS
 
-- Auteur(s) : 
-- Date : 
-- Usage des IAGs : 
+- Louis Soncarrieu
+- 25/11/2026
 
-<!-- Si une IAG est utilisée pour autre chose que l'orthographe ou la formulation
-     (rédaction, aide à la résolution...), ajouter à la fin un compte-rendu de cet usage (prompts + réponses). -->
+il a fallu lancer les services dhcp et Dns sur les serveurs dhcp, resolver et soa
 
 ## 1. Bug Report
 
