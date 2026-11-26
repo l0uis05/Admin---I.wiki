@@ -3,9 +3,43 @@
 - Louis Soncarrieu
 - 25/11/2026
 
-il a fallu lancer les services dhcp et Dns sur les serveurs dhcp, resolver et soa
-
 ## 1. Bug Report
+
+**Retour utilisateurs :** les employés signalent qu'ils ne peuvent plus consulter Internet.
+
+**Système :** simulation GNS3 (projet « Labo-Admin-I-2024-troubleshooting-dns-1 »)
+dans la VM GNS3-Admin-I-2024. Le réseau 192.168.0.0/24 contient deux postes clients
+(direction, atelier) et plusieurs serveurs, chacun dédié à un service :
+
+
+| Machine | Adresse IP | Rôle |
+| --- | --- | --- |
+| dhcp | 192.168.0.1 | serveur DHCP |
+| resolver | 192.168.0.2 | résolveur DNS |
+| soa | 192.168.0.3 | serveur DNS du domaine woodytoys.lab |
+| www / mail | 192.168.0.4 / .5 | serveurs web et mail |
+| router | 192.168.0.254 | passerelle vers Internet |
+| direction / atelier | DHCP | postes clients |
+
+
+**Reproduire le bug :**
+- Importer le projet dans GNS3 et démarrer toutes les machines.
+- Sur dhcp : `dhcpd -d` dans `/etc/dhcp/`.
+- Sur soa et resolver : `named -g` dans `/etc/bind/`.
+- Sur direction : `dhclient` pour obtenir une adresse.
+- Sur direction, simuler une navigation : `ping www.google.com`, puis `ping www.woodytoys.lab`.
+
+**Résultat attendu :** les noms sont traduits en adresses IP et les pings reçoivent des réponses.
+**Résultat obtenu :** les deux pings échouent :
+
+`ping: bad address 'www.woodytoys.lab'`
+`ping: bad address 'www.google.com'`
+
+On obtient le même résultat en effectuant les ping sur la machine "atelier" 
+
+Le message `bad address` indique que le nom n'a pas pu être traduit en adresse IP.
+Le problème touche les noms Internet comme les noms internes, et les deux postes clients.
+
 
 <!-- - Système : OS et versions, logiciels et versions, infrastructure (schéma + adressage IP)
      - Circonstances : les étapes pour reproduire le bug
