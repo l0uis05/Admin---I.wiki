@@ -12,6 +12,10 @@ dans la VM GNS3-Admin-I-2024. Le réseau 192.168.0.0/24 contient deux postes cli
 (direction, atelier) et plusieurs serveurs, chacun dédié à un service :
 
 
+<img width="699" height="560" alt="Capture d’écran du 2026-11-26 03-31-14" src="https://github.com/user-attachments/assets/99e3ebfd-74de-483d-8360-5f99bbf135aa" />
+
+
+
 | Machine | Adresse IP | Rôle |
 | --- | --- | --- |
 | dhcp | 192.168.0.1 | serveur DHCP |
