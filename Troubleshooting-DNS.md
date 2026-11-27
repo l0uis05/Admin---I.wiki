@@ -82,6 +82,7 @@ inet 192.168.0.10/24 scope global eth0
 
 **Outil :** `ping -c 3`, sur direction, vers 192.168.0.2 et 192.168.0.3 (machines DNS
 du schéma) et vers 8.8.8.8 (serveur public sur Internet).
+
 **Résultat attendu :** des réponses pour les trois adresses.
 
 **Résultat obtenu :**
@@ -176,7 +177,7 @@ Le client et le DHCP ne sont pas en cause.
 
 **Outil :** `dig @192.168.0.2` sur direction, pour www.google.com et www.woodytoys.lab.
 
-**Résultat attendu :*status NOERROR, flags qr rd ra (récursion disponible), et l’adresse IP demandée dans la section ANSWER*
+**Résultat attendu :**status `NOERROR``, flags `qr` `rd` `ra` récursion disponible, et l’adresse IP demandée dans la section ANSWER
 
 **Résultat obtenu :**
 ```
@@ -204,7 +205,7 @@ Le client et le DHCP ne sont pas en cause.
 
 ```
 
-**Déduction :** le résolveur répond REFUSED pour les deux noms, sans le flag `ra` et
+**Déduction :** le résolveur répond REFUSED pour `www.google.com`, sans le flag `ra` et
 avec l'avertissement « recursion requested but not available » : il refuse de faire
 la récursion pour ce client, alors que c'est son rôle.
 
@@ -239,8 +240,8 @@ www.woodytoys.lab.	86400	IN	A	192.168.0.4
 ;; MSG SIZE  rcvd: 90
 ```
 **Déduction :** soa répond correctement et fait autorité sur woodytoys.lab. Le serveur
-autoritaire n'est pas en cause. [Si tu as fait le test : dig @8.8.8.8 www.google.com
-fonctionne aussi, la résolution des noms Internet marche sans le résolveur.]
+autoritaire n'est pas en cause.  `dig @8.8.8.8 www.google.com`
+fonctionne aussi, la résolution des noms Internet marche sans le résolveur.
 
 #### Test du résolveur depuis sa propre machine
 
@@ -410,7 +411,6 @@ www.google.com.		300	IN	A	142.251.151.119
 ;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
 ;; WHEN: Fri Nov 27 03:40:22 UTC 2026
 ;; MSG SIZE  rcvd: 199
-```
 ```
 
 <!-- - Les changements effectués pour rétablir le système
