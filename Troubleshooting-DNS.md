@@ -124,11 +124,10 @@ contenant l'adresse IP de www.google.com.
 
 <img width="1800" height="418" alt="image" src="https://github.com/user-attachments/assets/237f5d73-2a7a-4e4a-bb3f-6acd5d0d8dbd" />
 
-**Déduction :** la requête part bien vers le résolveur 192.168.0.2 et une réponse
-revient : la communication fonctionne. Mais la réponse est un refus
-(Reply code : Refused) et indique que la récursion n'est pas disponible
-(Recursion available = 0).
+**Déduction :** avant d’envoyer sa requête, le client obtient par ARP l’adresse MAC du résolveur (paquets 1 et 2) : la communication locale fonctionne. Les requêtes DNS (types A et AAAA) partent bien vers le résolveur 192.168.0.2, et des réponses reviennent : la communication fonctionne aussi au niveau transport. Mais chaque réponse est un refus `Reply code : Refused` et indique que la récursion n’est pas disponible `Recursion available = 0`. Le client réessaie, puis tente le nom complété par son domaine de recherche (www.google.com.woodytoys.lab) : cette requête, qui concerne le domaine interne, est elle aussi refusée.
 
+**Conclusion : la couche transport fonctionne. Le résolveur reçoit les requêtes et y
+répond, mais il les refuse : le problème se situe à la couche applicative.**
 
 ### Couche applicative
 
