@@ -122,6 +122,9 @@ contenant l'adresse IP de www.google.com.
 
 **Résultat obtenu :**
 
+<img width="1210" height="364" alt="Capture d’écran du 2026-11-26 16-57-29" src="https://github.com/user-attachments/assets/c133ccaa-e692-4ddf-afde-430588ff027c" />
+
+
 ### Couche applicative
 
 ## 3. Identification et description du problème
