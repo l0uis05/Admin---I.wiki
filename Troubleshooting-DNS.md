@@ -122,7 +122,7 @@ contenant l'adresse IP de www.google.com.
 
 **Résultat obtenu :**
 
-<img width="1210" height="364" alt="Capture d’écran du 2026-11-26 16-57-29" src="https://github.com/user-attachments/assets/c133ccaa-e692-4ddf-afde-430588ff027c" />
+<img width="1766" height="335" alt="image" src="https://github.com/user-attachments/assets/19820551-3ea0-406b-94b0-d7331dd7c928" />
 
 
 ### Couche applicative
