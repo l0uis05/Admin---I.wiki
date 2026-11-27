@@ -3,14 +3,15 @@
 - Louis Soncarrieu
 - 25/11/2026
 
-BIND 9.18.28-0ubuntu0.20.04.1-Ubuntu
+## 1. Bug Report
 
-dhcp : isc-dhcpd-4.4.1
+**Système :**
 
 GNS3 version 2.2.49
 
+Dhcp : isc-dhcpd-4.4.1
 
-## 1. Bug Report
+Resolver : BIND 9.18.28-0ubuntu0.20.04.1-Ubuntu
 
 **Retour utilisateurs :** les employés signalent qu'ils ne peuvent plus consulter Internet.
 
@@ -41,9 +42,11 @@ dans la VM GNS3-Admin-I-2024. Le réseau 192.168.0.0/24 contient deux postes cli
 - Sur direction, simuler une navigation : `ping www.google.com`, puis `ping www.woodytoys.lab`.
 
 **Résultat attendu :** les noms sont traduits en adresses IP et les pings reçoivent des réponses.
+
 **Résultat obtenu :** les deux pings échouent :
 
 `ping: bad address 'www.woodytoys.lab'`
+
 `ping: bad address 'www.google.com'`
 
 On obtient le même résultat en effectuant les ping sur la machine "atelier" 
@@ -51,10 +54,6 @@ On obtient le même résultat en effectuant les ping sur la machine "atelier"
 Le message `bad address` indique que le nom n'a pas pu être traduit en adresse IP.
 Le problème touche les noms Internet comme les noms internes, et les deux postes clients.
 
-
-<!-- - Système : OS et versions, logiciels et versions, infrastructure (schéma + adressage IP)
-     - Circonstances : les étapes pour reproduire le bug
-     - Bug observé : résultat obtenu par rapport au résultat attendu -->
 
 ## 2. Collecte des symptômes
 
@@ -72,7 +71,7 @@ On procéde couche par couche : réseau, transport, puis application.
 
 ### Couche réseau
 
-Avant de soupçonner le DNS, on vérifie que le poste direction dispose d'une adresse
+On commence par vérifie que le poste direction dispose d'une adresse
 IP et peut communiquer, sans utiliser de nom.
 
 **Outil :** 
@@ -121,7 +120,8 @@ Outil : netstat -nltpu sur resolver puis sur soa. La version de netstat présent
 **Résultat attendu :** le programme named à l'écoute sur le port 53, en UDP et en TCP, sur l'adresse réseau du serveur.
 
 **Résultat obtenu :**
-Resolver 👍 
+
+Resolver :
 ```
 udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=566,fd=77))                                                
 udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=566,fd=76))                                                
@@ -183,9 +183,10 @@ Le client et le DHCP ne sont pas en cause.
 
 **Outil :** `dig @192.168.0.2` sur direction, pour www.google.com et www.woodytoys.lab.
 
-**Résultat attendu :**status `NOERROR``, flags `qr` `rd` `ra` récursion disponible, et l’adresse IP demandée dans la section ANSWER
+**Résultat attendu :** status `NOERROR`, flags `qr` `rd` `ra` récursion disponible, et l’adresse IP demandée dans la section ANSWER
 
 **Résultat obtenu :**
+
 ```
 # dig @192.168.0.2 www.google.com
 
@@ -217,7 +218,9 @@ la récursion pour ce client, alors que c'est son rôle.
 
 #### Interrogation directe du serveur soa
 **Outil :** `dig @192.168.0.3 www.woodytoys.lab` sur direction.
+
 **Résultat attendu :** status NOERROR, flag `aa`, adresse 192.168.0.4.
+
 **Résultat obtenu :**
 
 ```
@@ -252,7 +255,9 @@ fonctionne aussi, la résolution des noms Internet marche sans le résolveur.
 #### Test du résolveur depuis sa propre machine
 
 **Outil :** `dig @127.0.0.1` sur resolver, pour www.google.com et www.woodytoys.lab.
+
 **Résultat attendu :** le même comportement que pour un client.
+
 **Résultat obtenu :**
 ```
 # dig @127.0.0.1 www.google.com
