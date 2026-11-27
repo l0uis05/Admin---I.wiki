@@ -86,6 +86,42 @@ adresse IP ; c'est la traduction des noms qui échoue.**
 
 ### Couche transport
 
+Une machine peut répondre au ping sans que son service DNS soit actif. On vérifie
+donc que les services DNS écoutent sur le port 53, puis que les échanges DNS du
+client aboutissent.
+
+Outil : netstat -nltpu sur resolver puis sur soa. La version de netstat présente sur cette machine (BusyBox) ne prend pas en charge l’option -p, qui affiche le programme associé à chaque port. Nous avons donc utilisé `ss -nltpu` pour vérifier que le processus named est actif.
+
+**Résultat attendu :** le programme named à l'écoute sur le port 53, en UDP et en TCP, sur l'adresse réseau du serveur.
+
+**Résultat obtenu :**
+```
+udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=566,fd=77))                                                
+udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=566,fd=76))                                                
+
+tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=566,fd=55))                                                
+tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=566,fd=89))                                                
+
+```
+```
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=570,fd=61))                                                
+udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=570,fd=56))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=570,fd=84))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=570,fd=83))                                                
+
+```
+**Déduction :** les deux serveurs DNS sont démarrés et joignables par les clients
+(écoute sur 192.168.0.2:53 et 192.168.0.3:53).
+
+
+**Outil :** Wireshark, sur le lien switch – direction, filtre `dns`, pendant un
+`ping www.google.com`.
+
+**Résultat attendu :** une requête DNS du client vers son résolveur, et une réponse
+contenant l'adresse IP de www.google.com.
+
+**Résultat obtenu :**
+
 ### Couche applicative
 
 ## 3. Identification et description du problème
