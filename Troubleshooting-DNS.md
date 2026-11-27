@@ -124,6 +124,11 @@ contenant l'adresse IP de www.google.com.
 
 <img width="1766" height="335" alt="image" src="https://github.com/user-attachments/assets/19820551-3ea0-406b-94b0-d7331dd7c928" />
 
+**Déduction :** la requête part bien vers le résolveur 192.168.0.2 et une réponse
+revient : la communication fonctionne. Mais la réponse est un refus
+(Reply code : Refused) et indique que la récursion n'est pas disponible
+(Recursion available = 0).
+
 
 ### Couche applicative
 
