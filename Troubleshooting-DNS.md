@@ -3,6 +3,13 @@
 - Louis Soncarrieu
 - 25/11/2026
 
+BIND 9.18.28-0ubuntu0.20.04.1-Ubuntu
+
+dhcp : isc-dhcpd-4.4.1
+
+GNS3 version 2.2.49
+
+
 ## 1. Bug Report
 
 **Retour utilisateurs :** les employés signalent qu'ils ne peuvent plus consulter Internet.
