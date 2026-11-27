@@ -148,6 +148,7 @@ contenant l'adresse IP de www.google.com.
 répond, mais il les refuse : le problème se situe à la couche applicative.**
 
 ### Couche applicative
+<img width="1686" height="404" alt="image" src="https://github.com/user-attachments/assets/8c9028ad-8bd2-4824-ae6b-bc964054bfa2" />
 
 ## 3. Identification et description du problème
 
