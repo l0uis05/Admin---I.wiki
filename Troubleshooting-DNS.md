@@ -425,11 +425,22 @@ PING www.google.com (142.251.154.119) 56(84) bytes of data.
 rtt min/avg/max/mdev = 12.336/13.603/15.672/1.475 ms
 
 ```
+```
+root@direction:/#  ping -c 3 www.woodytoys.lab              
+PING www.woodytoys.lab (192.168.0.4) 56(84) bytes of data.
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=1 ttl=64 time=3.55 ms
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=2 ttl=64 time=2.17 ms
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=3 ttl=64 time=6.21 ms
+
+--- www.woodytoys.lab ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 2.168/3.977/6.211/1.677 ms
+```
 <img width="1836" height="514" alt="image" src="https://github.com/user-attachments/assets/d3c1957f-d314-4269-9467-708d76d29c3d" />
 
 Le résolveur accepte maintenant la récursion pour les clients (status NOERROR, flag
 `ra`). Les noms Internet et internes sont résolus, et les pings du Bug Report
-aboutissent : le bug est résolu. [Même test réussi sur atelier.]
+aboutissent : le bug est résolu. Même test réussi sur atelier.
 
 <!-- - Les changements effectués pour rétablir le système
      - La validation : les commandes qui prouvent que le bug est résolu + une preuve (screenshot) -->
