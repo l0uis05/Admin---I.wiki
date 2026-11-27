@@ -315,6 +315,7 @@ pendant un `dig @192.168.0.2 www.google.com` lancé depuis direction.
 ```
 client @0x7bf9e0003388 192.168.0.11#47395 (www.google.com): query (cache) 'www.google.com/A/IN' denied (allow-query-cache did not match)
 ```
+<img width="1142" height="60" alt="image" src="https://github.com/user-attachments/assets/b9715d02-c26d-4292-b78e-5aca520e0c14" />
 
 
 
