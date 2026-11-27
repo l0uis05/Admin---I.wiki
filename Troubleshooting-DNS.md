@@ -2,6 +2,7 @@
 
 - Louis Soncarrieu
 - 25/11/2026
+- Exercice 1
 - Usage des IAGs : Claude Opus 5.5 a été utilisé pour me débloquer dans des situations où je ne comprenais pas comment réagir.
 
 ## 1. Bug Report
