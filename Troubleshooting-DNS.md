@@ -317,6 +317,12 @@ client @0x7bf9e0003388 192.168.0.11#47395 (www.google.com): query (cache) 'www.g
 ```
 <img width="1142" height="60" alt="image" src="https://github.com/user-attachments/assets/b9715d02-c26d-4292-b78e-5aca520e0c14" />
 
+**Déduction :** Bind enregistre la requête du client 192.168.0.11 comme « denied »
+(refusée). Le résolveur n'émet aucune requête vers soa ni vers Internet : il refuse
+avant même de chercher.
+
+**Conclusion : le résolveur fonctionne pour lui-même mais refuse la récursion aux
+clients du réseau. Le problème vient d'une règle d'accès du résolveur.**
 
 
 ## 3. Identification et description du problème
