@@ -413,6 +413,20 @@ www.google.com.		300	IN	A	142.251.151.119
 ;; MSG SIZE  rcvd: 199
 ```
 
+```
+root@direction:/# ping -c 3 www.google.com
+PING www.google.com (142.251.154.119) 56(84) bytes of data.
+64 bytes from 142.251.154.119 (142.251.154.119): icmp_seq=1 ttl=127 time=15.7 ms
+64 bytes from 142.251.154.119 (142.251.154.119): icmp_seq=2 ttl=127 time=12.3 ms
+64 bytes from 142.251.154.119 (142.251.154.119): icmp_seq=3 ttl=127 time=12.8 ms
+
+--- www.google.com ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 12.336/13.603/15.672/1.475 ms
+
+```
+
+
 <!-- - Les changements effectués pour rétablir le système
      - La validation : les commandes qui prouvent que le bug est résolu + une preuve (screenshot) -->
 
