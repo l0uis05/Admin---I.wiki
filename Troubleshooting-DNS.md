@@ -114,6 +114,7 @@ Outil : netstat -nltpu sur resolver puis sur soa. La version de netstat présent
 **Résultat attendu :** le programme named à l'écoute sur le port 53, en UDP et en TCP, sur l'adresse réseau du serveur.
 
 **Résultat obtenu :**
+Resolver 👍 
 ```
 udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=566,fd=77))                                                
 udp     UNCONN   0        0            192.168.0.2:53            0.0.0.0:*       users:(("named",pid=566,fd=76))                                                
@@ -122,12 +123,10 @@ tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*      
 tcp     LISTEN   0        5              127.0.0.1:953           0.0.0.0:*       users:(("named",pid=566,fd=89))                                                
 
 ```
+Soa :
 ```
-udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=570,fd=61))                                                
-udp     UNCONN   0        0              127.0.0.1:53            0.0.0.0:*       users:(("named",pid=570,fd=56))                                                
-tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=570,fd=84))                                                
-tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=570,fd=83))                                                
-
+udp     UNCONN   0        0            192.168.0.3:53            0.0.0.0:*       users:(("named",pid=569,fd=79))                                                
+tcp     LISTEN   0        10           192.168.0.3:53            0.0.0.0:*       users:(("named",pid=569,fd=85))                                              
 ```
 **Déduction :** les deux serveurs DNS sont démarrés et joignables par les clients
 (écoute sur 192.168.0.2:53 et 192.168.0.3:53).
@@ -377,7 +376,7 @@ on remplace le réseau autorisé dans `allow-recursion` par celui des clients :
 avant : 192.168.1.0/24;
 après : 192.168.0.0/24;
 ```
-La syntaxe est vérifiée avec `named-checkconf`, puis Bind est redémarré (arrêt de
+On redémarre Bind (arrêt de
 `named -g` et relance) pour charger la nouvelle configuration.
 
 **Validation :** on refait, sur direction, les tests qui échouaient :
