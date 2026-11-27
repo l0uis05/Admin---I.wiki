@@ -78,6 +78,24 @@ IP et peut communiquer, sans utiliser de nom.
 ```
 inet 192.168.0.10/24 scope global eth0
 ```
+**Déduction :** le poste a reçu une adresse du DHCP dans le bon réseau.
+
+**Outil :** `ping -c 3`, sur direction, vers 192.168.0.2 et 192.168.0.3 (machines DNS
+du schéma) et vers 8.8.8.8 (serveur public sur Internet).
+**Résultat attendu :** des réponses pour les trois adresses.
+
+**Résultat obtenu :**
+```
+--- 192.168.0.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+
+--- 192.168.0.3 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+```
+
 **Déduction :** le poste joint les serveurs DNS du réseau, et il accède à Internet
 lorsqu'on utilise une adresse IP.
 
