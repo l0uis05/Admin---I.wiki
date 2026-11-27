@@ -60,18 +60,29 @@ Le problème touche les noms Internet comme les noms internes, et les deux poste
      Selon les cas : ping, traceroute, ip a, dig/nslookup, fichiers système, nmap...
      NE PAS ouvrir les fichiers de configuration à ce stade. -->
 
+On procéde couche par couche : réseau, transport, puis application.
+
+
 ### Couche réseau
 
+Avant de soupçonner le DNS, on vérifie que le poste direction dispose d'une adresse
+IP et peut communiquer, sans utiliser de nom.
+
 **Outil :** 
+`ip a`, sur direction.
 
 **Résultat attendu :** 
+ une adresse IPv4 dans le réseau 192.168.0.0/24 sur eth0.
 
 **Résultat obtenu :**
 ```
-(colle l'output ici)
+inet 192.168.0.10/24 scope global eth0
 ```
+**Déduction :** le poste joint les serveurs DNS du réseau, et il accède à Internet
+lorsqu'on utilise une adresse IP.
 
-**Conclusion :** 
+**Conclusion :  la couche réseau fonctionne. L'accès à Internet est possible par
+adresse IP ; c'est la traduction des noms qui échoue.** 
 
 ### Couche transport
 
