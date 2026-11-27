@@ -122,7 +122,7 @@ contenant l'adresse IP de www.google.com.
 
 **Résultat obtenu :**
 
-<img width="1766" height="335" alt="image" src="https://github.com/user-attachments/assets/19820551-3ea0-406b-94b0-d7331dd7c928" />
+<img width="1800" height="418" alt="image" src="https://github.com/user-attachments/assets/237f5d73-2a7a-4e4a-bb3f-6acd5d0d8dbd" />
 
 **Déduction :** la requête part bien vers le résolveur 192.168.0.2 et une réponse
 revient : la communication fonctionne. Mais la réponse est un refus
