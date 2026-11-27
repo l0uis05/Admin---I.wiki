@@ -148,7 +148,175 @@ contenant l'adresse IP de www.google.com.
 répond, mais il les refuse : le problème se situe à la couche applicative.**
 
 ### Couche applicative
+
+Le résolveur refuse les requêtes du client. Pour savoir quel maillon est en cause
+(client, résolveur ou serveur soa), on interroge chaque serveur séparément.
+
+#### Configuration DNS du client
+
+**Outil :** `cat /etc/resolv.conf` sur direction, et Wireshark (filtre `dhcp`) sur le
+lien switch – direction pendant un `dhclient -r` puis `dhclient`.
+
+**Résultat attendu :** le résolveur du réseau (192.168.0.2), annoncé par le DHCP.
+
+**Résultat obtenu :**
+```
+/ # cat /etc/resolv.conf
+search woodytoys.lab
+nameserver 192.168.0.2
+
+```
+
 <img width="1686" height="404" alt="image" src="https://github.com/user-attachments/assets/8c9028ad-8bd2-4824-ae6b-bc964054bfa2" />
+
+**Déduction :** le client interroge bien 192.168.0.2, adresse reçue du DHCP (option 6).
+Le client et le DHCP ne sont pas en cause.
+
+#### Interrogation directe du résolveur
+
+**Outil :** `dig @192.168.0.2` sur direction, pour www.google.com et www.woodytoys.lab.
+
+**Résultat attendu :** status REFUSED, flags `qr` et `rd` : il manque `ra`, et l'adresse IP demandée.
+
+**Résultat obtenu :**
+```
+# dig @192.168.0.2 www.google.com
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 41599
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 3e6eb675fda8eb10010000006b08e95322e8fd6e0bc42128 (good)
+; EDE: 18 (Prohibited)
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; Query time: 55 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Fri Nov 27 02:22:11 UTC 2026
+;; MSG SIZE  rcvd: 77
+
+```
+
+**Déduction :** le résolveur répond REFUSED pour les deux noms, sans le flag `ra` et
+avec l'avertissement « recursion requested but not available » : il refuse de faire
+la récursion pour ce client, alors que c'est son rôle.
+
+#### Interrogation directe du serveur soa
+**Outil :** `dig @192.168.0.3 www.woodytoys.lab` sur direction.
+**Résultat attendu :** status NOERROR, flag `aa`, adresse 192.168.0.4.
+**Résultat obtenu :**
+
+```
+# dig @192.168.0.3 www.woodytoys.lab
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.3 www.woodytoys.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 822
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 3cb1e473e2b51265010000006b08eb264126d8ac455f8817 (good)
+;; QUESTION SECTION:
+;www.woodytoys.lab.		IN	A
+
+;; ANSWER SECTION:
+www.woodytoys.lab.	86400	IN	A	192.168.0.4
+
+;; Query time: 44 msec
+;; SERVER: 192.168.0.3#53(192.168.0.3) (UDP)
+;; WHEN: Fri Nov 27 02:29:58 UTC 2026
+;; MSG SIZE  rcvd: 90
+```
+**Déduction :** soa répond correctement et fait autorité sur woodytoys.lab. Le serveur
+autoritaire n'est pas en cause. [Si tu as fait le test : dig @8.8.8.8 www.google.com
+fonctionne aussi, la résolution des noms Internet marche sans le résolveur.]
+
+#### Test du résolveur depuis sa propre machine
+
+**Outil :** `dig @127.0.0.1` sur resolver, pour www.google.com et www.woodytoys.lab.
+**Résultat attendu :** le même comportement que pour un client.
+**Résultat obtenu :**
+```
+# dig @127.0.0.1 www.google.com
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @127.0.0.1 www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 58150
+;; flags: qr rd ra; QUERY: 1, ANSWER: 8, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: abae781fc7cf222f010000006b08ebc0bdc39779d5eb677d (good)
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; ANSWER SECTION:
+www.google.com.		300	IN	A	142.251.157.119
+www.google.com.		300	IN	A	142.251.152.119
+www.google.com.		300	IN	A	142.251.150.119
+www.google.com.		300	IN	A	142.251.153.119
+www.google.com.		300	IN	A	142.251.151.119
+www.google.com.		300	IN	A	142.251.154.119
+www.google.com.		300	IN	A	142.251.155.119
+www.google.com.		300	IN	A	142.251.156.119
+
+;; Query time: 246 msec
+;; SERVER: 127.0.0.1#53(127.0.0.1) (UDP)
+;; WHEN: Fri Nov 27 02:32:32 UTC 2026
+;; MSG SIZE  rcvd: 199
+
+
+# dig @127.0.0.1 www.woodytoys.lab
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @127.0.0.1 www.woodytoys.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 10811
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 09ba360becd2868f010000006b08ebc9088d675aafe9e532 (good)
+;; QUESTION SECTION:
+;www.woodytoys.lab.		IN	A
+
+;; ANSWER SECTION:
+www.woodytoys.lab.	86400	IN	A	192.168.0.4
+
+;; Query time: 30 msec
+;; SERVER: 127.0.0.1#53(127.0.0.1) (UDP)
+;; WHEN: Fri Nov 27 02:32:41 UTC 2026
+;; MSG SIZE  rcvd: 90
+```
+
+**Déduction :** depuis sa propre machine, le résolveur résout tout (NOERROR, flag `ra`).
+Il sait joindre Internet et soa : il fonctionne, mais refuse les clients du réseau.
+
+
+#### Logs du résolveur et trace Wireshark côté serveur
+
+**Outils :** messages de `named -g` sur resolver ; Wireshark sur le lien switch – resolver,
+pendant un `dig @192.168.0.2 www.google.com` lancé depuis direction.
+**Résultat obtenu :**
+```
+client @0x7bf9e0003388 192.168.0.11#47395 (www.google.com): query (cache) 'www.google.com/A/IN' denied (allow-query-cache did not match)
+```
+
+
 
 ## 3. Identification et description du problème
 
