@@ -2,6 +2,7 @@
 
 - Louis Soncarrieu
 - 25/11/2026
+- Usage des IAGs : Claude Opus 5.5 a été utilisé pour me débloquer dans des situations où je ne comprenais pas comment réagir.
 
 ## 1. Bug Report
 
@@ -57,17 +58,7 @@ Le problème touche les noms Internet comme les noms internes, et les deux poste
 
 ## 2. Collecte des symptômes
 
-<!-- Pour CHAQUE outil : 
-     - son nom, la machine (ou le lien) et les paramètres utilisés
-     - l'output attendu en situation normale
-     - l'output obtenu (texte ou screenshot)
-     - ce que tu en déduis (attendu vs obtenu)
-     À utiliser systématiquement : Wireshark, netstat, les logs des services.
-     Selon les cas : ping, traceroute, ip a, dig/nslookup, fichiers système, nmap...
-     NE PAS ouvrir les fichiers de configuration à ce stade. -->
-
 On procéde couche par couche : réseau, transport, puis application.
-
 
 ### Couche réseau
 
@@ -377,9 +368,6 @@ fonctionne et que les clients reçoivent REFUSED. Les noms internes échouent au
 car la zone woodytoys.lab est de type forward (transmise à soa), ce qui relève de la
 récursion et est soumis à la même règle.
 
-<!-- 1. Synthèse des indices → hypothèse qui explique le bug (lien clair entre indices et hypothèse).
-     2. SEULEMENT MAINTENANT : vérifier l'hypothèse dans les fichiers de configuration. -->
-
 ## 4. Proposition de solution
 
 **Correction :** dans `/etc/bind/named.conf` sur resolver,
@@ -453,9 +441,52 @@ Le résolveur accepte maintenant la récursion pour les clients (status NOERROR,
 `ra`). Les noms Internet et internes sont résolus, et les pings du Bug Report
 aboutissent : le bug est résolu. Même test réussi sur atelier.
 
-<!-- - Les changements effectués pour rétablir le système
-     - La validation : les commandes qui prouvent que le bug est résolu + une preuve (screenshot) -->
 
 ## Annexe – Usage de l'IA générative
 
-<!-- Compte-rendu de l'usage (prompts + réponses), si nécessaire. -->
+**Claude AI opus 5.5 (effort élevé) :**
+
+Q : 
+
+Quand je ping [www.google.com](https://www.google.com/) et www.woodytoys.lab depuis direction je n'obtient "bad address" alors que normalement ça devrait plûtot me donner une erreur de resolution DNS
+
+R : 
+
+C'est normal, bad address veut dire la même chose : le nom n’a pas pu être traduit en adresse IP.
+
+La différence vient du programme ping. Sur ton poste direction, ping est une version simplifiée (celle de BusyBox), qui affiche :
+
+ping: bad address 'www.google.com'
+
+Vérifie que c’est bien le même bug, car bad address peut aussi apparaître si le résolveur ne tourne pas du tout. Sur direction :
+
+
+Q:
+
+pour quoi quand je fais la commande : netstat -nltpu sur le resolver il me répond avec une erreur : option -p inconnu
+
+R:
+
+C’est parce que le netstat de cette machine est une version simplifiée (BusyBox, comme le ping qui affichait bad address). Elle ne connaît pas l’option -p, qui sert à afficher le nom du programme derrière chaque port. Ce n’est pas lié au bug, juste à l’outil.
+
+Tu peux contourner le problème de deux façons. Essaie dans cet ordre.
+
+Solution 1 : la commande ss, qui remplace netstat
+
+Sur resolver :
+
+ss -nltpu
+
+ss est l’outil moderne qui remplace netstat, avec les mêmes options. Si la machine l’a, tu obtiens la même information, nom du programme compris (users:(("named",pid=…))).
+
+Si tu obtiens ss: not found, passe à la solution 2.
+
+Solution 2 : netstat sans -p, puis ps
+netstat -nltu
+ps -A | grep named
+
+(si ps -A ne fonctionne pas, essaie simplement ps)
+
+netstat -nltu te montre les ports en écoute, mais sans le nom du programme.
+
+
