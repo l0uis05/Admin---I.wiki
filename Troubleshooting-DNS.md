@@ -327,10 +327,91 @@ clients du réseau. Le problème vient d'une règle d'accès du résolveur.**
 
 ## 3. Identification et description du problème
 
+Synthèse des indices récoltés :
+- La couche réseau fonctionne : le client a une adresse, joint les serveurs DNS et
+accède à Internet par adresse IP. Seule la traduction des noms échoue.
+- La couche transport fonctionne : les serveurs DNS écoutent sur le port 53 et le
+résolveur répond aux requêtes du client.
+- Le client interroge le bon résolveur (192.168.0.2), annoncé par le DHCP.
+- Le serveur soa répond correctement et fait autorité sur woodytoys.lab.
+- Le résolveur répond REFUSED aux clients, sans le flag `ra`, alors qu'il résout
+correctement depuis sa propre machine (127.0.0.1). Ses logs indiquent « denied ».
+
+**Hypothèse :** le résolveur limite la récursion à une liste d'adresses autorisées
+(option `allow-recursion` de Bind) qui contient 127.0.0.1 mais pas le réseau des
+clients, 192.168.0.0/24.
+
+**Vérification :** dans `/etc/bind/named.conf` sur resolver :
+```
+options {
+	directory "/var/cache/bind";
+	allow-recursion {
+			192.168.1.0/24;
+			127.0.0.1/32;
+	};
+	// Configure the IPs to listen on here.
+	listen-on { any; };
+	listen-on-v6 { none; };
+	pid-file "/var/run/named/named.pid";
+	allow-transfer { none; };
+	dnssec-validation no;
+};
+
+```
+L'hypothèse est confirmée : `allow-recursion` autorise le réseau 192.168.1.0/24 au
+lieu de 192.168.0.0/24, le réseau réel des clients. Seule la machine elle-même
+(127.0.0.1) peut donc obtenir des résolutions, ce qui explique que le test local
+fonctionne et que les clients reçoivent REFUSED. Les noms internes échouent aussi,
+car la zone woodytoys.lab est de type forward (transmise à soa), ce qui relève de la
+récursion et est soumis à la même règle.
+
 <!-- 1. Synthèse des indices → hypothèse qui explique le bug (lien clair entre indices et hypothèse).
      2. SEULEMENT MAINTENANT : vérifier l'hypothèse dans les fichiers de configuration. -->
 
 ## 4. Proposition de solution
+
+**Correction :** dans `/etc/bind/named.conf` sur resolver,
+on remplace le réseau autorisé dans `allow-recursion` par celui des clients :
+```
+avant : 192.168.1.0/24;
+après : 192.168.0.0/24;
+```
+La syntaxe est vérifiée avec `named-checkconf`, puis Bind est redémarré (arrêt de
+`named -g` et relance) pour charger la nouvelle configuration.
+
+**Validation :** on refait, sur direction, les tests qui échouaient :
+```
+root@direction:/# dig @192.168.0.2 www.google.com
+
+; <<>> DiG 9.18.28-0ubuntu0.20.04.1-Ubuntu <<>> @192.168.0.2 www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 63892
+;; flags: qr rd ra; QUERY: 1, ANSWER: 8, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 835f3032e5cd4421010000006b08fba6f4bcfec38d3cdd6d (good)
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; ANSWER SECTION:
+www.google.com.		300	IN	A	142.251.154.119
+www.google.com.		300	IN	A	142.251.155.119
+www.google.com.		300	IN	A	142.251.150.119
+www.google.com.		300	IN	A	142.251.156.119
+www.google.com.		300	IN	A	142.251.152.119
+www.google.com.		300	IN	A	142.251.157.119
+www.google.com.		300	IN	A	142.251.153.119
+www.google.com.		300	IN	A	142.251.151.119
+
+;; Query time: 117 msec
+;; SERVER: 192.168.0.2#53(192.168.0.2) (UDP)
+;; WHEN: Fri Nov 27 03:40:22 UTC 2026
+;; MSG SIZE  rcvd: 199
+```
+```
 
 <!-- - Les changements effectués pour rétablir le système
      - La validation : les commandes qui prouvent que le bug est résolu + une preuve (screenshot) -->
