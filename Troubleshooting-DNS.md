@@ -425,6 +425,7 @@ PING www.google.com (142.251.154.119) 56(84) bytes of data.
 rtt min/avg/max/mdev = 12.336/13.603/15.672/1.475 ms
 
 ```
+<img width="1836" height="514" alt="image" src="https://github.com/user-attachments/assets/d3c1957f-d314-4269-9467-708d76d29c3d" />
 
 
 <!-- - Les changements effectués pour rétablir le système
