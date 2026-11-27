@@ -176,7 +176,7 @@ Le client et le DHCP ne sont pas en cause.
 
 **Outil :** `dig @192.168.0.2` sur direction, pour www.google.com et www.woodytoys.lab.
 
-**Résultat attendu :** status REFUSED, flags `qr` et `rd` : il manque `ra`, et l'adresse IP demandée.
+**Résultat attendu :*status NOERROR, flags qr rd ra (récursion disponible), et l’adresse IP demandée dans la section ANSWER*
 
 **Résultat obtenu :**
 ```
