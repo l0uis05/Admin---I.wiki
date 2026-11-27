@@ -427,6 +427,9 @@ rtt min/avg/max/mdev = 12.336/13.603/15.672/1.475 ms
 ```
 <img width="1836" height="514" alt="image" src="https://github.com/user-attachments/assets/d3c1957f-d314-4269-9467-708d76d29c3d" />
 
+Le résolveur accepte maintenant la récursion pour les clients (status NOERROR, flag
+`ra`). Les noms Internet et internes sont résolus, et les pings du Bug Report
+aboutissent : le bug est résolu. [Même test réussi sur atelier.]
 
 <!-- - Les changements effectués pour rétablir le système
      - La validation : les commandes qui prouvent que le bug est résolu + une preuve (screenshot) -->
